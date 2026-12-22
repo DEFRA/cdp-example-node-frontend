@@ -1,0 +1,47 @@
+{% extends 'layouts/cognito.njk' %}
+
+{% block pageHeading %}
+  {{ appHeading({
+    text: heading,
+    caption: "User management"
+  }) }}
+{% endblock %}
+
+{% block example %}
+  <p>
+    This deletes the user's record and their Cognito client. Any service using the client id
+    <code>{{ user.clientId }}</code> will no longer be able to get tokens.
+  </p>
+
+  <form action="{{ action }}" method="post" novalidate>
+    <input type="hidden" name="crumb" value="{{ crumb }}"/>
+
+    <div class="govuk-button-group">
+      {{ govukButton({
+        text: "Delete user",
+        classes: "govuk-button--warning"
+      }) }}
+
+      <a class="govuk-link govuk-link--no-visited-state" href="/cognito/manage-users/{{ user.name | urlencode }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
+
+{% block developerNotes %}
+  {{ appDeveloperNotes({
+    sections: [
+      {
+        heading: "When you press Delete user",
+        items: [
+          { html: "The form posts to this frontend, <code>POST /cognito/manage-users/{name}/delete</code>." },
+          { html: "It calls the backend <code>DELETE /user-management/users/{name}</code>, which deletes the Cognito client first, then the Mongo record. The backend returns <code>204 No Content</code>." },
+          "You go back to Manage users, with a message saying the user was deleted."
+        ]
+      }
+    ],
+    code: [
+      "src/server/routes/cognito/manage-users/controllers/delete-user.js",
+      "src/server/routes/cognito/common/backend-client.js"
+    ]
+  }) }}
+{% endblock %}

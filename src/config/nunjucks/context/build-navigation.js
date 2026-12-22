@@ -11,6 +11,13 @@ export function buildNavigation(request) {
       current:
         request?.path === '/uploads' ||
         (request?.path?.startsWith('/uploads/') ?? false)
+    },
+    {
+      text: 'User management',
+      href: '/cognito',
+      current:
+        request?.path === '/cognito' ||
+        (request?.path?.startsWith('/cognito/') ?? false)
     }
   ]
 }

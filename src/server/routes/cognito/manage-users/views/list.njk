@@ -1,0 +1,74 @@
+{% extends 'layouts/cognito.njk' %}
+
+{% set asideHtml %}
+  <h2 class="govuk-heading-m govuk-!-margin-top-4 govuk-!-margin-bottom-0">
+    <a class="govuk-link govuk-link--text-colour" href="/cognito/create-user">Create user</a>
+  </h2>
+{% endset %}
+
+{% block pageHeading %}
+  {{ appHeading({
+    text: heading,
+    caption: "User management",
+    aside: {
+      html: asideHtml
+    }
+  }) }}
+{% endblock %}
+
+{% block example %}
+  {% if notification %}
+    {{ govukNotificationBanner({
+      type: notification.type,
+      text: notification.text
+    }) }}
+  {% endif %}
+
+  {% if users | length %}
+    {% set rows = [] %}
+    {% for user in users %}
+      {% set userLink %}
+        <a class="govuk-link govuk-link--no-visited-state" href="/cognito/manage-users/{{ user.name | urlencode }}">{{ user.name }}</a>
+      {% endset %}
+      {% set rows = (rows.push([
+        { html: userLink },
+        { text: user.email },
+        { html: "<code>" + (user.clientId | escape) + "</code>" },
+        { text: user.createdAt | formatDate if user.createdAt }
+      ]), rows) %}
+    {% endfor %}
+
+    {{ govukTable({
+      caption: "Users",
+      captionClasses: "govuk-visually-hidden",
+      attributes: { "data-testid": "app-users" },
+      head: [
+        { text: "Name" },
+        { text: "Email address" },
+        { text: "Client id" },
+        { text: "Created" }
+      ],
+      rows: rows
+    }) }}
+  {% else %}
+    <p data-testid="app-no-users">No users yet. <a class="govuk-link govuk-link--no-visited-state" href="/cognito/create-user">Create a user</a>.</p>
+  {% endif %}
+{% endblock %}
+
+{% block developerNotes %}
+  {{ appDeveloperNotes({
+    sections: [
+      {
+        heading: "Before this page",
+        items: [
+          { html: "Called the backend <code>GET /user-management/users</code>, which reads the Mongo <code>users</code> collection only. It doesn't call Cognito." },
+          { html: "Each record holds the Cognito <code>clientId</code>, so tokens Cognito issues to that client can be tied back to the user." }
+        ]
+      }
+    ],
+    code: [
+      "src/server/routes/cognito/manage-users/controllers/list.js",
+      "src/server/routes/cognito/common/backend-client.js"
+    ]
+  }) }}
+{% endblock %}
