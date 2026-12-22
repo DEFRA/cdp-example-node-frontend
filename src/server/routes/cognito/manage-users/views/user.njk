@@ -1,0 +1,81 @@
+{% extends 'layouts/cognito.njk' %}
+
+{% block pageHeading %}
+  {{ appHeading({
+    text: heading,
+    caption: "User management"
+  }) }}
+{% endblock %}
+
+{% block example %}
+  {% set rows = [
+    { key: { text: "Name" }, value: { text: user.name } },
+    { key: { text: "Email address" }, value: { text: user.email } },
+    { key: { text: "Client id" }, value: { html: "<code>" + (user.clientId | escape) + "</code>" } },
+    { key: { text: "Created" }, value: { text: user.createdAt | formatDate if user.createdAt } }
+  ] %}
+  {% if user.credentialsRotatedAt %}
+    {% set rows = (rows.push({ key: { text: "Credentials rotated" }, value: { text: user.credentialsRotatedAt | formatDate } }), rows) %}
+  {% endif %}
+
+  {{ govukSummaryList({
+    attributes: { "data-testid": "app-user" },
+    rows: rows
+  }) }}
+
+  <h2 class="govuk-heading-m">Client secrets</h2>
+
+  {% if user.clientSecrets | length %}
+    {% set secretRows = [] %}
+    {% for secret in user.clientSecrets %}
+      {% set secretRows = (secretRows.push([
+        { html: "<code>" + (secret.id | escape) + "</code>" },
+        { text: secret.created_at | formatDate("d MMMM yyyy HH:mm:ss") if secret.created_at }
+      ]), secretRows) %}
+    {% endfor %}
+
+    {{ govukTable({
+      caption: "Client secrets",
+      captionClasses: "govuk-visually-hidden",
+      attributes: { "data-testid": "app-client-secrets" },
+      head: [
+        { text: "Secret id" },
+        { text: "Created" }
+      ],
+      rows: secretRows
+    }) }}
+  {% else %}
+    <p>Cognito has no secrets for this client.</p>
+  {% endif %}
+
+  {{ govukButton({
+    text: "Delete user",
+    href: "/cognito/manage-users/" + (user.name | urlencode) + "/delete",
+    classes: "govuk-button--warning"
+  }) }}
+{% endblock %}
+
+{% block developerNotes %}
+  {{ appDeveloperNotes({
+    sections: [
+      {
+        heading: "Before this page",
+        items: [
+          { html: "Called the backend <code>GET /user-management/users/{name}</code>." },
+          { html: "The backend read the user from Mongo, then asked the CDP credentials API for the Cognito client by its <code>clientId</code> to get <code>client_secrets</code>." },
+          "Cognito only returns each secret's id and when it was created, never the secret itself. There can be more than one after a rotation, until the old one is purged."
+        ]
+      },
+      {
+        heading: "When you select Delete user",
+        items: [
+          "You are asked to confirm first."
+        ]
+      }
+    ],
+    code: [
+      "src/server/routes/cognito/manage-users/controllers/user.js",
+      "src/server/routes/cognito/manage-users/helpers/pre/provide-user.js"
+    ]
+  }) }}
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'layouts/cognito.njk' %}
+
+{% block pageHeading %}
+  {{ appHeading({
+    text: heading,
+    caption: "User management"
+  }) }}
+{% endblock %}
+
+{% block example %}
+  {{ govukPanel({
+    titleText: "User created",
+    text: user.name
+  }) }}
+
+  {{ govukWarningText({
+    text: "Copy the client secret now. It will not be shown again.",
+    iconFallbackText: "Warning"
+  }) }}
+
+  {{ govukSummaryList({
+    attributes: { "data-testid": "app-credentials" },
+    rows: [
+      {
+        key: { text: "Name" },
+        value: { text: user.name }
+      },
+      {
+        key: { text: "Email address" },
+        value: { text: user.email }
+      },
+      {
+        key: { text: "Client id" },
+        value: { html: "<code data-testid=\"app-client-id\">" + (credentials.clientId | escape) + "</code>" }
+      },
+      {
+        key: { text: "Client secret" },
+        value: { html: "<code data-testid=\"app-client-secret\">" + (credentials.clientSecret | escape) + "</code>" }
+      }
+    ]
+  }) }}
+
+  <ul class="govuk-list">
+    <li><a class="govuk-link govuk-link--no-visited-state" href="/cognito/manage-users/{{ user.name | urlencode }}">View user</a></li>
+    <li><a class="govuk-link govuk-link--no-visited-state" href="/cognito/manage-users">Manage users</a></li>
+    <li><a class="govuk-link govuk-link--no-visited-state" href="/cognito/create-user">Create another user</a></li>
+  </ul>
+{% endblock %}
+
+{% block developerNotes %}
+  {{ appDeveloperNotes({
+    sections: [
+      {
+        heading: "Before this page",
+        items: [
+          { html: "The backend <code>POST /user-management/users</code> created the Cognito client and returned its <code>clientId</code> and <code>clientSecret</code>." },
+          "This is the only time the secret is available: the backend doesn't store it, so it can't be shown again. If it is lost, the credentials have to be rotated."
+        ]
+      },
+      {
+        heading: "Keeping the secret safe",
+        items: [
+          { html: "This page is rendered in response to the form post rather than after a redirect, so the secret is never put in the session." },
+          { html: "The response has <code>cache-control: no-store</code> so browsers and proxies don't keep a copy." },
+          "A real service decides how to get the credentials to the user: show them once to the person who asked, like this, or send them on securely."
+        ]
+      }
+    ],
+    code: [
+      "src/server/routes/cognito/create-user/controllers/create-user.js",
+      "src/server/routes/cognito/create-user/views/created.njk"
+    ]
+  }) }}
+{% endblock %}
