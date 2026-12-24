@@ -1,0 +1,99 @@
+{% extends 'layouts/cognito.njk' %}
+
+{% block pageHeading %}
+  {{ appHeading({
+    text: heading,
+    caption: "User management"
+  }) }}
+{% endblock %}
+
+{% block example %}
+  {% if formErrors %}
+    {% set errorList = [] %}
+    {% for field in ["name", "email"] %}
+      {% if formErrors[field].message %}
+        {% set errorList = (errorList.push({ text: formErrors[field].message, href: "#" + field }), errorList) %}
+      {% endif %}
+    {% endfor %}
+
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: errorList
+    }) }}
+  {% endif %}
+
+  <p>
+    Create a user with their own Cognito client. They use its client id and secret to get tokens from Cognito.
+  </p>
+
+  <form action="{{ action }}" method="post" novalidate>
+    <input type="hidden" name="crumb" value="{{ crumb }}"/>
+
+    {{ govukInput({
+      label: {
+        text: "Name",
+        classes: "govuk-label--s"
+      },
+      hint: {
+        text: "Used as the Cognito client name. Letters, numbers and _ + = , . @ - only, no spaces."
+      },
+      id: "name",
+      name: "name",
+      value: formValues.name,
+      spellcheck: false,
+      autocomplete: "off",
+      errorMessage: {
+        text: formErrors.name.message
+      } if formErrors.name.message
+    }) }}
+
+    {{ govukInput({
+      label: {
+        text: "Email address",
+        classes: "govuk-label--s"
+      },
+      id: "email",
+      name: "email",
+      type: "email",
+      value: formValues.email,
+      spellcheck: false,
+      autocomplete: "email",
+      errorMessage: {
+        text: formErrors.email.message
+      } if formErrors.email.message
+    }) }}
+
+    {{ govukButton({
+      text: "Create user"
+    }) }}
+  </form>
+{% endblock %}
+
+{% block developerNotes %}
+  {{ appDeveloperNotes({
+    sections: [
+      {
+        heading: "When you press Create user",
+        items: [
+          { html: "The form posts to this frontend, <code>POST /cognito/create-user</code>, which validates it with Joi using the same rules as the backend." },
+          { html: "It calls the backend <code>POST /user-management/users</code>. The backend creates a Cognito client named after the user, then saves the user and the client id in the Mongo <code>users</code> collection." },
+          { html: "If the name is taken the backend returns <code>409 Conflict</code> and you come back here with an error." }
+        ]
+      },
+      {
+        heading: "Not covered",
+        items: [
+          "Neither this page nor the backend checks who is asking. A real service must authenticate users here, and authenticate its calls to the backend, as the backend returns client secrets."
+        ]
+      }
+    ],
+    code: [
+      "src/server/routes/cognito/create-user/controllers/create-user.js",
+      "src/server/routes/cognito/common/backend-client.js"
+    ],
+    docs: {
+      text: "Create client API",
+      href: "https://portal.cdp-int.defra.cloud/documentation/how-to/managing_cognito_credentials.md#create-clients"
+    }
+  }) }}
+{% endblock %}

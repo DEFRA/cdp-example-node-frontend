@@ -7,7 +7,8 @@ function mockRequest(options) {
 function expectedNavigation(currentHref) {
   return [
     { text: 'Home', href: '/' },
-    { text: 'File uploads', href: '/uploads' }
+    { text: 'File uploads', href: '/uploads' },
+    { text: 'User management', href: '/cognito' }
   ].map((item) => ({ ...item, current: item.href === currentHref }))
 }
 
@@ -28,6 +29,12 @@ describe('#buildNavigation', () => {
     expect(
       buildNavigation(mockRequest({ path: '/uploads/multistep-form/add/kind' }))
     ).toEqual(expectedNavigation('/uploads'))
+  })
+
+  test('Should highlight User management for its nested paths', () => {
+    expect(
+      buildNavigation(mockRequest({ path: '/cognito/manage-users/alice' }))
+    ).toEqual(expectedNavigation('/cognito'))
   })
 
   test('Should not highlight a section for a path that only shares its prefix', () => {

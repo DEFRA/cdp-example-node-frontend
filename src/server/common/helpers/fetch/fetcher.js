@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 
 import { createLogger } from '../logging/logger.js'
+import { statusCodes } from '../../constants/status-codes.js'
 import { throwHttpError } from './throw-http-error.js'
 
 /**
@@ -19,6 +20,11 @@ async function fetcher(url, options = {}) {
       'Content-Type': 'application/json'
     }
   })
+
+  // No body to parse, e.g. a successful DELETE
+  if (response.status === statusCodes.noContent) {
+    return { json: null, response }
+  }
 
   try {
     const json = await response.json()
