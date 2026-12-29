@@ -99,7 +99,7 @@ The examples need [cdp-uploader](https://github.com/DEFRA/cdp-uploader), an S3 b
 docker compose up -d
 ```
 
-The Animals, Creatures, Plants and Birds examples also need
+The authentication examples and the Animals, Creatures, Plants and Birds examples also need
 [cdp-example-node-backend](https://github.com/DEFRA/cdp-example-node-backend) and its MongoDB:
 
 ```bash
@@ -200,7 +200,8 @@ docker run -p 3000:3000 cdp-example-node-frontend
 
 A local environment with:
 
-- Floci (replacing Localstack) for AWS services (S3, SQS), with the `cdp-example-node-frontend` bucket
+- Floci (replacing Localstack) for AWS services (S3, SQS, STS), with the `cdp-example-node-frontend` bucket and
+  IAM role
 - Redis
 - [cdp-uploader](https://github.com/DEFRA/cdp-uploader) on [http://localhost:7337](http://localhost:7337), with its
   mock virus scanner (files with `virus` in the name are rejected)

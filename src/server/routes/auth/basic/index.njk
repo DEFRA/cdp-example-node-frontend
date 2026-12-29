@@ -1,0 +1,70 @@
+{% extends 'layouts/auth.njk' %}
+
+{% block pageHeading %}
+  {{ appHeading({
+    text: heading,
+    caption: "Service to service authentication"
+  }) }}
+{% endblock %}
+
+{% block example %}
+  <p>
+    The backend only accepts calls that carry a password shared with this frontend. It is the simplest option, but it
+    only proves that the caller knows the password, not who the caller is. Use
+    <a href="/auth/web-identity" class="govuk-link">AWS web identity</a> if you can.
+  </p>
+
+  {% set credentialsName = "a password" %}
+  {% include "partials/auth/call-backend.njk" %}
+{% endblock %}
+
+{% block developerNotes %}
+  {{ appDeveloperNotes({
+    sections: [
+      {
+        heading: "When you press Call with a password",
+        items: [
+          { html: "The frontend joins its service name and the shared password as <code>username:password</code> and encodes them as base64. This is not encryption, so only send it over HTTPS." },
+          { html: "It calls the backend with the result in the <code>Authorization: Basic</code> header." },
+          { html: "The backend decodes the header with <code>@hapi/basic</code> and compares both values with its own copy." }
+        ]
+      },
+      {
+        heading: "When you press Call without a password",
+        items: [
+          { html: "The backend rejects the call with a <code>401</code> before the route handler runs." }
+        ]
+      },
+      {
+        heading: "To add this to your service",
+        items: [
+          { html: "Create a long random password and set it as the <code>SERVICE_AUTH_PASSWORD</code> secret on both services in the Portal, with a different one for each environment." },
+          { html: "Frontend: copy <code>get-basic-auth-header.js</code> and add <code>serviceAuthPassword</code> to your config, as in <code>config.js</code>." },
+          { html: "Backend: install <code>@hapi/basic</code>, copy <code>basic-auth.js</code>, register it with the <code>username</code> and <code>password</code> to accept as in <code>server.js</code>, and set <code>auth: 'basic'</code> on the routes to protect." },
+          "To change the password, update both services. Calls fail while the two are different."
+        ]
+      }
+    ],
+    code: [
+      "src/server/routes/auth/basic/get-basic-auth-header.js",
+      "src/config/config.js",
+      "src/server/routes/auth/basic/controller.js",
+      {
+        text: "cdp-example-node-backend: server.js",
+        href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/server.js"
+      },
+      {
+        text: "cdp-example-node-backend: plugins/basic-auth.js",
+        href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/plugins/basic-auth.js"
+      },
+      {
+        text: "cdp-example-node-backend: routes/auth/basic.js",
+        href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/routes/auth/basic.js"
+      }
+    ],
+    docs: {
+      text: "Service to service authentication: basic auth",
+      href: "https://github.com/DEFRA/cdp-documentation/blob/main/how-to/service-to-service-auth.md#basic-auth"
+    }
+  }) }}
+{% endblock %}

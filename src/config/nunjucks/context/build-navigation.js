@@ -11,6 +11,13 @@ export function buildNavigation(request) {
       current:
         request?.path === '/uploads' ||
         (request?.path?.startsWith('/uploads/') ?? false)
+    },
+    {
+      text: 'Authentication',
+      href: '/auth',
+      current:
+        request?.path === '/auth' ||
+        (request?.path?.startsWith('/auth/') ?? false)
     }
   ]
 }

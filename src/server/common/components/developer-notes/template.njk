@@ -2,10 +2,10 @@
   Explains what happens behind the scenes of an example page, collapsed under the example in a GOV.UK details
   component. Sections are rendered in order, typically "Before this page" and "When you press <button>" (or "What
   happens next"). Items are text, or { html } for markup; a section's html is rendered after its items. `code` is a
-  repo path, or a list of them.
+  repo path, { text, href } for code in another repo, or a list of either.
 #}
 {% set githubBlobUrl = "https://github.com/DEFRA/cdp-example-node-frontend/blob/main/" %}
-{% set codePaths = ([params.code] if params.code is string else params.code) if params.code else [] %}
+{% set codePaths = ([params.code] if params.code is string or params.code.href else params.code) if params.code else [] %}
 
 <details class="govuk-details app-developer-notes{% if params.classes %} {{ params.classes }}{% endif %}"
          data-testid="app-developer-notes">
@@ -42,8 +42,8 @@
         <dt>Code</dt>
         {% for path in codePaths %}
           <dd>
-            <a class="govuk-link" href="{{ githubBlobUrl }}{{ path }}" data-testid="app-developer-notes-code">
-              {{- path | replace("src/server/routes/", "") -}}
+            <a class="govuk-link" href="{{ path.href or (githubBlobUrl + path) }}" data-testid="app-developer-notes-code">
+              {{- path.text or (path | replace("src/server/routes/", "")) -}}
             </a>
           </dd>
         {% endfor %}

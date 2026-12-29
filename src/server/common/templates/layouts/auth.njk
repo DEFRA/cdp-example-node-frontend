@@ -1,0 +1,8 @@
+{% extends 'layouts/examples.njk' %}
+
+{% block sideNavigation %}
+  {{ appSideNavigation({
+    heading: "Authentication",
+    items: authNavigation
+  }) }}
+{% endblock %}

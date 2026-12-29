@@ -1,0 +1,32 @@
+{#
+  Buttons that call the protected endpoint with and without credentials, and the response of the last call.
+  Expects `credentialsName`, e.g. "a token", and `result` from call-backend.js.
+#}
+<form method="get">
+  <div class="govuk-button-group">
+    {{ govukButton({
+      text: "Call with " + credentialsName,
+      name: "call",
+      value: "with-credentials"
+    }) }}
+    {{ govukButton({
+      text: "Call without " + credentialsName,
+      name: "call",
+      value: "without-credentials",
+      classes: "govuk-button--secondary"
+    }) }}
+  </div>
+</form>
+
+{% if result %}
+  {% set rejected = result.status in [401, 403] %}
+  <h2 class="govuk-heading-m">Response {{ "with" if call == "with-credentials" else "without" }} {{ credentialsName }}</h2>
+  <p>
+    {{ govukTag({
+      text: result.status + (" Accepted" if result.ok else (" Rejected" if rejected else " Error")),
+      classes: "govuk-tag--green" if result.ok else "govuk-tag--red",
+      attributes: { "data-testid": "app-call-status" }
+    }) }}
+  </p>
+  <pre class="app-code-block" data-testid="app-call-body">{{ result.body }}</pre>
+{% endif %}
