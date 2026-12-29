@@ -39,15 +39,20 @@
         heading: "To add this to your service",
         items: [
           { html: "Create a long random password and set it as the <code>SERVICE_AUTH_PASSWORD</code> secret on both services in the Portal, with a different one for each environment." },
-          { html: "Frontend: copy <code>get-basic-auth-header.js</code>." },
-          { html: "Backend: install <code>@hapi/basic</code>, copy <code>basic-auth.js</code> and set <code>auth: 'basic'</code> on the routes to protect." },
+          { html: "Frontend: copy <code>get-basic-auth-header.js</code> and add <code>serviceAuthPassword</code> to your config, as in <code>config.js</code>." },
+          { html: "Backend: install <code>@hapi/basic</code>, copy <code>basic-auth.js</code>, register it with the <code>username</code> and <code>password</code> to accept as in <code>server.js</code>, and set <code>auth: 'basic'</code> on the routes to protect." },
           "To change the password, update both services. Calls fail while the two are different."
         ]
       }
     ],
     code: [
       "src/server/routes/auth/basic/get-basic-auth-header.js",
+      "src/config/config.js",
       "src/server/routes/auth/basic/controller.js",
+      {
+        text: "cdp-example-node-backend: server.js",
+        href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/server.js"
+      },
       {
         text: "cdp-example-node-backend: plugins/basic-auth.js",
         href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/plugins/basic-auth.js"

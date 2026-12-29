@@ -1,6 +1,6 @@
 import { buildSideNavigation } from '#/config/nunjucks/context/build-side-navigation.js'
 
-export const authExamples = [
+const authExamples = [
   {
     text: 'Basic auth',
     href: '/auth/basic'

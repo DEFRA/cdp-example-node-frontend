@@ -68,4 +68,13 @@ describe('#basicController', () => {
       '401 Rejected'
     )
   })
+
+  test('Should not call other backend errors a rejection', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      Response.json({ message: 'Not Found' }, { status: 404 })
+    )
+    const { $ } = await getPage('/auth/basic?call=with-credentials')
+
+    expect($('[data-testid="app-call-status"]').text().trim()).toBe('404 Error')
+  })
 })

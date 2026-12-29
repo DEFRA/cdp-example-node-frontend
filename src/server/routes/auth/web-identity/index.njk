@@ -38,15 +38,23 @@
       {
         heading: "To add this to your service",
         items: [
-          { html: "Frontend: install <code>@aws-sdk/client-sts</code> and copy <code>get-service-token.js</code>. CDP services already have permission to call it, so there is no secret to create or share." },
+          { html: "Frontend: install <code>@aws-sdk/client-sts</code> and <code>@aws-sdk/credential-providers</code>, then copy <code>get-service-token.js</code> and <code>sts-client.js</code>. Add <code>awsRegion</code> and <code>localstackEndpoint</code> to your config, as in <code>config.js</code>. CDP services already have permission to call it, so there is no secret to create or share." },
           { html: "Backend: install <code>jose</code>, copy <code>web-identity-auth.js</code> and set <code>auth: 'web-identity'</code> on the routes to protect. CDP sets <code>CDP_JWT_ISSUER</code>, <code>CDP_JWT_JWKS_URI</code> and <code>AWS_ACCOUNT</code> for you." },
+          { html: "Backend: the AWS public keys are fetched through the CDP proxy. Older services may need to <a class=\"govuk-link\" href=\"https://github.com/DEFRA/cdp-documentation/blob/main/how-to/proxy.md#using-the-proxy-in-your-node-service\">set up the proxy</a> first." },
+          { html: "Backend: register the plugin as in <code>server.js</code>. Always set <code>subject</code> to the role of the service you want to allow, <code>arn:aws:iam::{AWS_ACCOUNT}:role/{calling-service}</code>. Without it, your backend accepts calls from any CDP service, not just that one." },
           "If you call the backend often, cache the token and reuse it until shortly before it expires."
         ]
       }
     ],
     code: [
       "src/server/routes/auth/web-identity/get-service-token.js",
+      "src/server/common/helpers/sts-client.js",
+      "src/config/config.js",
       "src/server/routes/auth/web-identity/controller.js",
+      {
+        text: "cdp-example-node-backend: server.js",
+        href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/server.js"
+      },
       {
         text: "cdp-example-node-backend: plugins/web-identity-auth.js",
         href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/plugins/web-identity-auth.js"
