@@ -1,6 +1,8 @@
+import { buildSideNavigation } from '#/config/nunjucks/context/build-side-navigation.js'
+
 /**
- * The file upload examples, in the order they appear in the side navigation. Kept free of imports so the Nunjucks
- * context can use it without loading the example controllers.
+ * The file upload examples, in the order they appear in the side navigation. Kept apart from the plugin so the
+ * Nunjucks context can use it without loading the example controllers.
  */
 const uploadExamples = [
   {
@@ -25,19 +27,8 @@ const uploadExamples = [
   }
 ]
 
-/**
- * Side navigation items for pages under /uploads. Mirrors govukServiceNavigation: `current` marks the example's
- * own entry page, `active` any page inside that example.
- */
 function buildUploadsNavigation(request) {
-  const path = request?.path ?? ''
-
-  return uploadExamples.map(({ text, href }) => ({
-    text,
-    href,
-    current: path === href,
-    active: path.startsWith(`${href}/`)
-  }))
+  return buildSideNavigation(uploadExamples, request)
 }
 
 export { uploadExamples, buildUploadsNavigation }

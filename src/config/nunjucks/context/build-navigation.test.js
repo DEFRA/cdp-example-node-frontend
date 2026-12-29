@@ -7,7 +7,8 @@ function mockRequest(options) {
 function expectedNavigation(currentHref) {
   return [
     { text: 'Home', href: '/' },
-    { text: 'File uploads', href: '/uploads' }
+    { text: 'File uploads', href: '/uploads' },
+    { text: 'Authentication', href: '/auth' }
   ].map((item) => ({ ...item, current: item.href === currentHref }))
 }
 

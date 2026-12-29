@@ -1,12 +1,14 @@
 services:
   floci:
-    image: hectorvent/floci:latest-aws
+    image: floci/floci:2.7.0-compat
     ports:
       - '4566:4566'
     env_file:
       - 'compose/aws.env'
     environment:
       FLOCI_DEFAULT_REGION: eu-west-2
+      # Fixed issuer ID for web identity tokens, so the backend can be configured to expect it
+      FLOCI_SERVICES_IAM_OUTBOUND_FEDERATION_ISSUER_ID: 11111111-1111-4111-8111-111111111111
     volumes:
       - ./compose/floci/start.d:/etc/floci/init/start.d:ro
     networks:
@@ -89,6 +91,10 @@ services:
       NODE_ENV: production
       AWS_EMF_ENVIRONMENT: Local
       MONGO_URI: mongodb://mongodb:27017/
+      SERVICE_AUTH_PASSWORD: local-only-password
+      CDP_JWT_JWKS_URI: http://floci:4566/_floci/sts/web-identity/11111111-1111-4111-8111-111111111111/.well-known/jwks.json
+      CDP_JWT_ISSUER: https://11111111-1111-4111-8111-111111111111.tokens.sts.global.api.aws
+      AWS_ACCOUNT: '000000000000'
     networks:
       - cdp-tenant
 

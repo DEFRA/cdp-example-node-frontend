@@ -90,6 +90,19 @@ describe('Developer Notes Component', () => {
     })
   })
 
+  describe('With code in another repo', () => {
+    test('Should use its own text and link', () => {
+      $notes = renderComponent('developer-notes', {
+        sections: [],
+        code: { text: 'backend: a.js', href: 'https://example.com/a.js' }
+      })
+      const $code = $notes('[data-testid="app-developer-notes-code"]')
+
+      expect($code.attr('href')).toBe('https://example.com/a.js')
+      expect($code.text().trim()).toBe('backend: a.js')
+    })
+  })
+
   describe('With several code paths and no optional params', () => {
     beforeEach(() => {
       $notes = renderComponent('developer-notes', {

@@ -265,6 +265,14 @@ export const config = convict({
     default: 'eu-west-2',
     env: 'AWS_REGION'
   },
+  serviceAuthPassword: {
+    doc: 'Password shared with cdp-example-node-backend. Set the same secret on both services in the Portal',
+    format: String,
+    nullable: true,
+    default: isProduction ? null : 'local-only-password',
+    sensitive: true,
+    env: 'SERVICE_AUTH_PASSWORD'
+  },
   bucket: {
     doc: 'Bucket name',
     format: String,

@@ -1,0 +1,25 @@
+{% extends 'layouts/page.njk' %}
+
+{#
+  Layout for example pages: the feature's side navigation, then the page heading, the example and its developer notes
+  collapsed underneath. Below desktop width the side navigation stacks above the content.
+
+  Blocks: sideNavigation, pageHeading, example, developerNotes.
+#}
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-quarter-from-desktop">
+      {% block sideNavigation %}{% endblock %}
+    </div>
+
+    <div class="govuk-grid-column-three-quarters-from-desktop">
+      {% block pageHeading %}{% endblock %}
+
+      <div class="govuk-body" data-testid="app-page-body">
+        {% block example %}{% endblock %}
+      </div>
+
+      {% block developerNotes %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}

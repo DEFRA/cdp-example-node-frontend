@@ -1,0 +1,64 @@
+{% extends 'layouts/auth.njk' %}
+
+{% block pageHeading %}
+  {{ appHeading({
+    text: heading,
+    caption: "Service to service authentication"
+  }) }}
+{% endblock %}
+
+{% block example %}
+  <p>
+    By default, any service in the same CDP environment can call your backend. This example backend endpoint only accepts
+    calls from this frontend, which proves who it is with a short-lived token signed by AWS. This is the recommended option: there is no password to share.
+  </p>
+
+  {% set credentialsName = "a token" %}
+  {% include "partials/auth/call-backend.njk" %}
+{% endblock %}
+
+{% block developerNotes %}
+  {{ appDeveloperNotes({
+    sections: [
+      {
+        heading: "When you press Call with a token",
+        items: [
+          { html: "The frontend calls AWS STS <code>GetWebIdentityToken</code> with the backend's name as the <code>Audience</code>. AWS returns a signed JWT that lasts 5 minutes." },
+          { html: "It calls the backend with the token in the <code>Authorization: Bearer</code> header." },
+          { html: "The backend checks the signature against the AWS public keys, then the issuer, the expiry and that the audience is itself." },
+          { html: "It checks that the token's subject is this frontend's IAM role, <code>arn:aws:iam::{AWS_ACCOUNT}:role/cdp-example-node-frontend</code>. Without this check, any CDP service could get in with its own token." }
+        ]
+      },
+      {
+        heading: "When you press Call without a token",
+        items: [
+          { html: "The backend rejects the call with a <code>401</code> before the route handler runs." }
+        ]
+      },
+      {
+        heading: "To add this to your service",
+        items: [
+          { html: "Frontend: install <code>@aws-sdk/client-sts</code> and copy <code>get-service-token.js</code>. CDP services already have permission to call it, so there is no secret to create or share." },
+          { html: "Backend: install <code>jose</code>, copy <code>web-identity-auth.js</code> and set <code>auth: 'web-identity'</code> on the routes to protect. CDP sets <code>CDP_JWT_ISSUER</code>, <code>CDP_JWT_JWKS_URI</code> and <code>AWS_ACCOUNT</code> for you." },
+          "If you call the backend often, cache the token and reuse it until shortly before it expires."
+        ]
+      }
+    ],
+    code: [
+      "src/server/routes/auth/web-identity/get-service-token.js",
+      "src/server/routes/auth/web-identity/controller.js",
+      {
+        text: "cdp-example-node-backend: plugins/web-identity-auth.js",
+        href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/plugins/web-identity-auth.js"
+      },
+      {
+        text: "cdp-example-node-backend: routes/auth/web-identity.js",
+        href: "https://github.com/DEFRA/cdp-example-node-backend/blob/main/src/routes/auth/web-identity.js"
+      }
+    ],
+    docs: {
+      text: "Service to service authentication: AWS web identity tokens",
+      href: "https://github.com/DEFRA/cdp-documentation/blob/main/how-to/service-to-service-auth.md#aws-webidentity-tokens"
+    }
+  }) }}
+{% endblock %}
